@@ -1,0 +1,33 @@
+from playwright.sync_api import sync_playwright
+
+def run_negative_test():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page()
+        
+        print("Открываю SauceDemo...")
+        page.goto("https://www.saucedemo.com/")
+        
+        print("Ввожу НЕПРАВИЛЬНЫЙ пароль...")
+        page.locator("#user-name").fill("standard_user")
+        page.locator("#password").fill("wrong_password") # <-- Ошибаемся специально
+        
+        print("Нажимаю кнопку Войти...")
+        page.locator("#login-button").click()
+        
+        page.wait_for_timeout(1000)
+        
+        print("Проверяю, появилась ли ошибка...")
+        # Ищем блок с текстом ошибки
+        error_text = page.locator("h3[data-test='error']").inner_text()
+        
+        # Проверяем, что в тексте ошибки есть нужные слова
+        if "Username and password do not match" in error_text:
+            print(f"✅ Тест пройден! Ошибка отловилась. Текст: {error_text}")
+        else:
+            print(f"❌ Тест упал! Ошибки нет, или текст не тот: {error_text}")
+            
+        page.wait_for_timeout(3000)
+        browser.close()
+
+run_negative_test()
