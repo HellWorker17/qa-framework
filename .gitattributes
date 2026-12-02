@@ -1,3 +1,2 @@
-*.py linguist-language=Python
-*.html linguist-documentation=true
-*.yml linguist-documentation=true
+*.html linguist-generated=true
+*.yml linguist-generated=true
